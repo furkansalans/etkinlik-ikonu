@@ -65,7 +65,7 @@ def apply():
         STATE.write_text(json.dumps(st))
     target = st["normal"] if w is None else ICONS[w]
     name = "normal" if w is None else "NOW" if w == 0 else f"{w} HOURS"
-    if cur == target:
+    if cur == target and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
         print("zaten dogru:", name)
         return
     call("PATCH", PLACE + "?updateMask=icon", {"assetId": PLACE_ID, "icon": "assets/" + target})
