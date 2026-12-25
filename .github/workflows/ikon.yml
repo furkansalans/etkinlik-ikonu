@@ -1,0 +1,29 @@
+name: Etkinlik ikonu
+on:
+  schedule: # UTC (Turkiye = +3)
+    - cron: "28,43 15-23 * * 1,4"
+    - cron: "28,43 0-17 * * 2,5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ikon
+  cancel-in-progress: false
+jobs:
+  ikon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 -u ikon.py
+      - if: always()
+        run: |
+          [ -f durum.json ] || exit 0
+          git config user.name ikon-bot
+          git config user.email ikon-bot@users.noreply.github.com
+          git add durum.json
+          git diff --cached --quiet || (git commit -m "etkinlik" && git push)
