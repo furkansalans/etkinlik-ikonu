@@ -6,8 +6,9 @@ from pathlib import Path
 PLACE_ID = "128174313211799"
 EVENT_DAYS = (1, 4)   # 0 = Pazartesi, 1 = Sali, 4 = Cuma
 EVENT_HOUR = 19       # Turkiye saati
-NOW_HOURS = 1         # NOW kac saat kalsin
-MAX_WAIT_MIN = 40     # saat basina bu kadar kala bekler, tam saatinde degistirir
+NOW_HOURS = 0.5       # NOW kac saat kalsin (0.5 = 30 dakika)
+MAX_WAIT_MIN = 40     # degisime bu kadar kala bekler, tam saatinde degistirir
+MAX_RUN_MIN = 55      # bir calisma en cok bu kadar surer
 NORMAL = "79665624835135"  # normal ikon (elle degistirirsen kendisi ogrenir)
 # 0 = NOW, 1 = 1 HOUR ... 24 = 24 HOURS
 ICONS = """80082561613248 74457491348720 76796223726097 112446078765112 78347027269428 126264227762547 94419299445654
@@ -75,25 +76,33 @@ def apply():
         STATE.write_text(json.dumps(st))
 
 
+def next_change(t):
+    """bir sonraki ikon degisimi (yarim saatlik adimlarla), MAX_WAIT_MIN icinde yoksa None"""
+    n = t.replace(minute=t.minute // 30 * 30, second=0, microsecond=0)
+    while True:
+        n += HOUR / 2
+        if (n - t).total_seconds() > MAX_WAIT_MIN * 60:
+            return None
+        if want(n) != want(t):
+            return n
+
+
 def main():
     if not KEY:
         sys.exit("ROBLOX_API_KEY yok: Settings > Secrets and variables > Actions")
-    ok = True
-    try:
-        apply()
-    except RuntimeError as e:
-        ok = False
-        print("OLMADI", e)
-    t = now()
-    nxt = t.replace(minute=0, second=0, microsecond=0) + HOUR
-    if want(nxt) != want(t) and (nxt - t).total_seconds() <= MAX_WAIT_MIN * 60:
-        sleep((nxt - t).total_seconds() + 0.5)
+    start = now()
+    while True:
+        ok = True
         try:
             apply()
-            ok = True
         except RuntimeError as e:
             ok = False
             print("OLMADI", e)
+        t = now()
+        n = next_change(t)
+        if n is None or (n - start).total_seconds() > MAX_RUN_MIN * 60:
+            break
+        sleep((n - t).total_seconds() + 0.5)
     if not ok:
         sys.exit(1)
 
