@@ -1,10 +1,10 @@
-"""ETKINLIK SAYACI: her Sali ve Cuma 19:00 (Turkiye). Bir gun once 19:00 -> 24 HOURS, her saat 1 azalir,
+"""ETKINLIK SAYACI: her Cuma 19:00 (Turkiye). Bir gun once 19:00 -> 24 HOURS, her saat 1 azalir,
 19:00 -> NOW, NOW_HOURS sonra normal ikon. Roblox anahtari burada YAZMAZ (Settings > Secrets > ROBLOX_API_KEY)."""
 import datetime as dt, json, math, os, sys, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 
 PLACE_ID = "128174313211799"
-EVENT_DAYS = (1, 4)   # 0 = Pazartesi, 1 = Sali, 4 = Cuma
+EVENT_DAYS = (4,)   # 0 = Pazartesi, 1 = Sali, 4 = Cuma
 EVENT_HOUR = 19       # Turkiye saati
 NOW_HOURS = 0.5       # NOW kac saat kalsin (0.5 = 30 dakika)
 MAX_WAIT_MIN = 40     # degisime bu kadar kala bekler, tam saatinde degistirir
